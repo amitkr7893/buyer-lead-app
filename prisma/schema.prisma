@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for Auth
+model User {
+  id     String @id @default(uuid())
+  email  String @unique
+  buyers Buyer[]
+}
+
+// Data Model for Leads
+model Buyer {
+  id           String       @id @default(uuid())
+  fullName     String
+  email        String?
+  phone        String
+  city         City
+  propertyType PropertyType
+  bhk          BhkType?
+  purpose      Purpose
+  budgetMin    Int?
+  budgetMax    Int?
+  timeline     Timeline
+  source       Source
+  status       Status       @default(New)
+  notes        String?      @db.Text
+  tags         String[]
+  owner        User         @relation(fields: [ownerId], references: [id])
+  ownerId      String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  history      BuyerHistory[]
+}
+
+model BuyerHistory {
+  id        String   @id @default(uuid())
+  buyer     Buyer    @relation(fields: [buyerId], references: [id])
+  buyerId   String
+  changedBy String // Can store user email or ID
+  changedAt DateTime @default(now())
+  diff      Json // Stores the JSON of changed fields
+}
+
+// Enums for the Buyer model
+enum City {
+  Chandigarh
+  Mohali
+  Zirakpur
+  Panchkula
+  Other
+}
+
+enum PropertyType {
+  Apartment
+  Villa
+  Plot
+  Office
+  Retail
+}
+
+enum BhkType {
+  One
+  Two
+  Three
+  Four
+  Studio
+}
+
+enum Purpose {
+  Buy
+  Rent
+}
+
+enum Timeline {
+  Immediate // 0-3m
+  ThreeToSixMonths // 3-6m
+  MoreThanSixMonths // >6m
+  Exploring
+}
+
+enum Source {
+  Website
+  Referral
+  WalkIn
+  Call
+  Other
+}
+
+enum Status {
+  New
+  Qualified
+  Contacted
+  Visited
+  Negotiation
+  Converted
+  Dropped
+}
